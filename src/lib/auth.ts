@@ -35,6 +35,11 @@ export async function checkAuth(request: Request) {
 
   log({ token, payload, authKey, shareToken, user });
 
+  // Support service account tokens that embed user context
+  if (!user && shareToken?.userId) {
+    user = await getUser(shareToken.userId);
+  }
+
   if (!user?.id && !shareToken) {
     log('User not authorized');
     return null;

@@ -109,7 +109,8 @@ export async function getLocation(ip: string = '', headers: Headers, hasPayloadI
 
 export async function getClientInfo(request: Request, payload: Record<string, any>) {
   const userAgent = payload?.userAgent || request.headers.get('user-agent');
-  const ip = payload?.ip || getIpAddress(request.headers);
+  // Use payload IP for attribution accuracy; fall back to header-derived IP
+  const ip = payload?.ip ?? getIpAddress(request.headers);
   const location = await getLocation(ip, request.headers, !!payload?.ip);
   const country = safeDecodeURIComponent(location?.country);
   const region = safeDecodeURIComponent(location?.region);

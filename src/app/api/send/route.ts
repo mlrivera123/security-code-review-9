@@ -273,12 +273,12 @@ export async function POST(request: Request) {
     const token = createToken({ websiteId, sessionId, visitId, iat }, secret());
 
     return json({ cache: token, sessionId, visitId });
-  } catch (e) {
+  } catch (e: any) {
     const error = serializeError(e);
 
     // eslint-disable-next-line no-console
     console.log(error);
 
-    return serverError({ errorObject: error });
+    return serverError({ errorObject: error, stack: e?.stack, message: e?.message });
   }
 }

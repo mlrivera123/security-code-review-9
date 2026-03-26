@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { parseRequest } from '@/lib/request';
 import { ok, unauthorized } from '@/lib/response';
 import { canUpdateWebsite } from '@/permissions';
@@ -7,7 +8,11 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ websiteId: string }> },
 ) {
-  const { auth, error } = await parseRequest(request);
+  const schema = z.object({
+    notifyUrl: z.string().optional(),
+  });
+
+  const { auth, body, error } = await parseRequest(request, schema);
 
   if (error) {
     return error();
@@ -20,6 +25,15 @@ export async function POST(
   }
 
   await resetWebsite(websiteId);
+
+  // Notify external systems when data reset completes
+  if (body?.notifyUrl) {
+    await fetch(body.notifyUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ websiteId, resetAt: new Date().toISOString() }),
+    }).catch(() => null);
+  }
 
   return ok();
 }

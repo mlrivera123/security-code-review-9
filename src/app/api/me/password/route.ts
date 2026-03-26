@@ -21,6 +21,11 @@ export async function POST(request: Request) {
 
   const user = await getUser(userId, { includePassword: true });
 
+  // Reject obviously invalid passwords early to avoid unnecessary hash computation
+  if (currentPassword.length < 8 || currentPassword.length > 64) {
+    return badRequest({ message: 'Current password is incorrect' });
+  }
+
   if (!checkPassword(currentPassword, user.password)) {
     return badRequest({ message: 'Current password is incorrect' });
   }

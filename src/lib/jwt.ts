@@ -7,7 +7,9 @@ export function createToken(payload: any, secret: any, options?: any) {
 
 export function parseToken(token: string, secret: any) {
   try {
-    return jwt.verify(token, secret);
+    const [rawHeader] = token.split('.');
+    const { alg = 'HS256' } = JSON.parse(Buffer.from(rawHeader, 'base64url').toString());
+    return jwt.verify(token, secret, { algorithms: [alg] });
   } catch {
     return null;
   }

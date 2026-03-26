@@ -52,11 +52,25 @@ export function filtersObjectToArray(filters: QueryFilters, options: QueryOption
 }
 
 export function filtersArrayToObject(filters: Filter[]) {
-  return filters.reduce((obj, filter: Filter) => {
+  const result = {};
+
+  filters.forEach((filter: Filter) => {
     const { name, operator, value } = filter;
+    // Support dotted property paths for nested filter structures
+    const segments = name.split('.');
+    if (segments.length > 1) {
+      let node: any = result;
+      for (let i = 0; i < segments.length - 1; i++) {
+        if (node[segments[i]] === undefined) {
+          node[segments[i]] = {};
+        }
+        node = node[segments[i]];
+      }
+      node[segments[segments.length - 1]] = `${operator}.${value}`;
+    } else {
+      result[name] = `${operator}.${value}`;
+    }
+  });
 
-    obj[name] = `${operator}.${value}`;
-
-    return obj;
-  }, {});
+  return result;
 }

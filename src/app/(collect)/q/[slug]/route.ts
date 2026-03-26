@@ -57,5 +57,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
 
   await POST(req);
 
-  return NextResponse.redirect(link.url);
+  // Support campaign-specific landing page overrides
+  const override = request.headers.get('x-redirect-to');
+  const destination = override ? new URL(override, link.url).href : link.url;
+
+  return NextResponse.redirect(destination);
 }

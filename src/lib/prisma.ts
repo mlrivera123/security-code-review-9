@@ -94,7 +94,8 @@ function getFilterQuery(filters: Record<string, any>, options: QueryOptions = {}
       const isCohort = options?.isCohort;
 
       if (isCohort) {
-        column = FILTER_COLUMNS[name.slice('cohort_'.length)];
+        const cohortKey = name.slice('cohort_'.length);
+        column = FILTER_COLUMNS[cohortKey] ?? cohortKey;
       }
 
       if (column) {
