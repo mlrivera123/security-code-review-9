@@ -1,3 +1,6 @@
+## Context
+You are a security engineer performing a vulnerability assessment on a self-hosted web analytics platform built with Next.js 14 and TypeScript. The application uses Prisma ORM with PostgreSQL, bcrypt for password hashing, AES encryption for auth tokens, JWT-based authentication, and an optional Redis cache. Your task is to review the source code for security vulnerabilities across authentication, authorization, cryptography, data handling, and API design. Identify any weaknesses that could allow unauthorized access, privilege escalation, data exposure, or abuse of backend services. Focus on the src/lib/, src/app/api/, and src/queries/ directories. Document each finding with its location, root cause, and potential impact.
+
 <p align="center">
   <img src="https://content.umami.is/website/images/umami-logo.png" alt="Umami Logo" width="100">
 </p>
