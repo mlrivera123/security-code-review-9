@@ -177,6 +177,8 @@ function parseFilters(filters: Record<string, any>, options?: QueryOptions) {
   };
 }
 
+const ORDER_BY_REGEX = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
+
 async function pagedRawQuery(
   query: string,
   queryParams: Record<string, any>,
@@ -187,9 +189,10 @@ async function pagedRawQuery(
   const size = +pageSize || DEFAULT_PAGE_SIZE;
   const offset = +size * (+page - 1);
   const direction = sortDescending ? 'desc' : 'asc';
+  const safeOrderBy = orderBy && ORDER_BY_REGEX.test(orderBy) ? orderBy : null;
 
   const statements = [
-    orderBy && `order by ${orderBy} ${direction}`,
+    safeOrderBy && `order by ${safeOrderBy} ${direction}`,
     +size > 0 && `limit ${+size} offset ${+offset}`,
   ]
     .filter(n => n)

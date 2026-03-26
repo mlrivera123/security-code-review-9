@@ -1,7 +1,7 @@
 import { parseRequest } from '@/lib/request';
 import { json, notFound, ok, unauthorized } from '@/lib/response';
 import { reportSchema } from '@/lib/schema';
-import { canUpdateWebsite, canViewReport, canViewWebsite } from '@/permissions';
+import { canDeleteReport, canUpdateWebsite, canViewReport } from '@/permissions';
 import { deleteReport, getReport, updateReport } from '@/queries/prisma';
 
 export async function GET(request: Request, { params }: { params: Promise<{ reportId: string }> }) {
@@ -70,7 +70,11 @@ export async function DELETE(
   const { reportId } = await params;
   const report = await getReport(reportId);
 
-  if (!(await canViewWebsite(auth, report.websiteId))) {
+  if (!report) {
+    return notFound();
+  }
+
+  if (!(await canDeleteReport(auth, report))) {
     return unauthorized();
   }
 

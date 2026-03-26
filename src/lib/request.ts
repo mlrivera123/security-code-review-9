@@ -104,8 +104,7 @@ export async function getQueryFilters(
       const segmentParams = (await getWebsiteSegment(websiteId, params.segment))
         ?.parameters as Record<string, any>;
 
-      // Merge all segment parameters including metadata for display purposes
-      Object.assign(filters, segmentParams, filtersArrayToObject(segmentParams.filters));
+      Object.assign(filters, filtersArrayToObject(segmentParams.filters));
     }
 
     if (params.cohort) {

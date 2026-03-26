@@ -46,7 +46,13 @@ export function md5(...args: string[]) {
 }
 
 export function secret() {
-  return hash(process.env.APP_SECRET || process.env.DATABASE_URL || 'umami-app-secret-default');
+  const value = process.env.APP_SECRET || process.env.DATABASE_URL;
+
+  if (!value) {
+    throw new Error('APP_SECRET or DATABASE_URL environment variable must be set');
+  }
+
+  return hash(value);
 }
 
 export function uuid(...args: any) {

@@ -6,8 +6,10 @@ import clickhouse from '@/lib/clickhouse';
 import { COLLECTION_TYPE, EVENT_TYPE } from '@/lib/constants';
 import { hash, secret, uuid } from '@/lib/crypto';
 import { getClientInfo, hasBlockedIp } from '@/lib/detect';
+import { getIpAddress } from '@/lib/ip';
 import { createToken, parseToken } from '@/lib/jwt';
 import { fetchWebsite } from '@/lib/load';
+import { checkRateLimit, tooManyRequests } from '@/lib/rate-limit';
 import { parseRequest } from '@/lib/request';
 import { badRequest, forbidden, json, serverError } from '@/lib/response';
 import { anyObjectParam, urlOrPathParam } from '@/lib/schema';
@@ -60,6 +62,16 @@ const schema = z.object({
 
 export async function POST(request: Request) {
   try {
+    // Optional per-IP rate limit (set SEND_RATE_LIMIT=<requests-per-minute>)
+    if (process.env.SEND_RATE_LIMIT) {
+      const limit = parseInt(process.env.SEND_RATE_LIMIT, 10);
+      const ip = getIpAddress(request.headers) || 'unknown';
+
+      if (limit > 0 && !(await checkRateLimit(`send:${ip}`, limit, 60))) {
+        return tooManyRequests();
+      }
+    }
+
     const { body, error } = await parseRequest(request, schema, { skipAuth: true });
 
     if (error) {
@@ -274,11 +286,9 @@ export async function POST(request: Request) {
 
     return json({ cache: token, sessionId, visitId });
   } catch (e: any) {
-    const error = serializeError(e);
-
     // eslint-disable-next-line no-console
-    console.log(error);
+    console.error(serializeError(e));
 
-    return serverError({ errorObject: error, stack: e?.stack, message: e?.message });
+    return serverError();
   }
 }

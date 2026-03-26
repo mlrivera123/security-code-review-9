@@ -1,20 +1,25 @@
-import prand from 'pure-rand';
+function secureRandomInt(max: number) {
+  const limit = Math.floor(0x100000000 / max) * max;
+  const buf = new Uint32Array(1);
 
-const seed = Date.now();
-const rng = prand.xoroshiro128plus(seed);
+  do {
+    globalThis.crypto.getRandomValues(buf);
+  } while (buf[0] >= limit);
+
+  return buf[0] % max;
+}
 
 export function random(min: number, max: number) {
-  return prand.unsafeUniformIntDistribution(min, max, rng);
+  return min + secureRandomInt(max - min + 1);
 }
 
 export function getRandomChars(
   n: number,
   chars = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',
 ) {
-  const arr = chars.split('');
   let s = '';
   for (let i = 0; i < n; i++) {
-    s += arr[random(0, arr.length - 1)];
+    s += chars[secureRandomInt(chars.length)];
   }
   return s;
 }

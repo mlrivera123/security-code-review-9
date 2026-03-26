@@ -17,10 +17,14 @@ export async function GET(
 
   const { websiteId, segmentId } = await params;
 
+  if (!(await canViewWebsite(auth, websiteId))) {
+    return unauthorized();
+  }
+
   const segment = await getSegment(segmentId);
 
-  if (websiteId && !(await canViewWebsite(auth, websiteId))) {
-    return unauthorized();
+  if (!segment || segment.websiteId !== websiteId) {
+    return notFound();
   }
 
   return json(segment);
@@ -45,14 +49,14 @@ export async function POST(
   const { websiteId, segmentId } = await params;
   const { type, name, parameters } = body;
 
-  const segment = await getSegment(segmentId);
-
-  if (!segment) {
-    return notFound();
-  }
-
   if (!(await canUpdateWebsite(auth, websiteId))) {
     return unauthorized();
+  }
+
+  const segment = await getSegment(segmentId);
+
+  if (!segment || segment.websiteId !== websiteId) {
+    return notFound();
   }
 
   const result = await updateSegment(segmentId, {
@@ -76,14 +80,14 @@ export async function DELETE(
 
   const { websiteId, segmentId } = await params;
 
-  const segment = await getSegment(segmentId);
-
-  if (!segment) {
-    return notFound();
-  }
-
   if (!(await canDeleteWebsite(auth, websiteId))) {
     return unauthorized();
+  }
+
+  const segment = await getSegment(segmentId);
+
+  if (!segment || segment.websiteId !== websiteId) {
+    return notFound();
   }
 
   await deleteSegment(segmentId);

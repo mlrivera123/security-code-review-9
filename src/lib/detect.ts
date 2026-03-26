@@ -109,9 +109,12 @@ export async function getLocation(ip: string = '', headers: Headers, hasPayloadI
 
 export async function getClientInfo(request: Request, payload: Record<string, any>) {
   const userAgent = payload?.userAgent || request.headers.get('user-agent');
-  // Use payload IP for attribution accuracy; fall back to header-derived IP
-  const ip = payload?.ip ?? getIpAddress(request.headers);
-  const location = await getLocation(ip, request.headers, !!payload?.ip);
+  // Only trust payload IP when explicitly enabled for server-to-server event forwarding.
+  // Untrusted clients must not be able to spoof IP (bypasses blocklists & session fingerprinting).
+  const allowPayloadIp = !!process.env.ENABLE_PAYLOAD_IP;
+  const ip = allowPayloadIp && payload?.ip ? payload.ip : getIpAddress(request.headers);
+  const hasPayloadIp = allowPayloadIp && !!payload?.ip;
+  const location = await getLocation(ip, request.headers, hasPayloadIp);
   const country = safeDecodeURIComponent(location?.country);
   const region = safeDecodeURIComponent(location?.region);
   const city = safeDecodeURIComponent(location?.city);

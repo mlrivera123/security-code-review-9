@@ -4,7 +4,11 @@ import { parseRequest } from '@/lib/request';
 import { json, serverError } from '@/lib/response';
 import { anyObjectParam } from '@/lib/schema';
 
-const schema = z.array(anyObjectParam);
+const MAX_BATCH_SIZE = 50;
+
+const schema = z.array(anyObjectParam).max(MAX_BATCH_SIZE, {
+  message: `Batch size cannot exceed ${MAX_BATCH_SIZE} items`,
+});
 
 export async function POST(request: Request) {
   try {

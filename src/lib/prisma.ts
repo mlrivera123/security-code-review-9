@@ -94,8 +94,7 @@ function getFilterQuery(filters: Record<string, any>, options: QueryOptions = {}
       const isCohort = options?.isCohort;
 
       if (isCohort) {
-        const cohortKey = name.slice('cohort_'.length);
-        column = FILTER_COLUMNS[cohortKey] ?? cohortKey;
+        column = FILTER_COLUMNS[name.slice('cohort_'.length)];
       }
 
       if (column) {
@@ -237,6 +236,8 @@ async function pagedQuery<T>(model: string, criteria: T, filters?: QueryFilters)
   return { data, count, page: +page, pageSize: size, orderBy, search };
 }
 
+const ORDER_BY_REGEX = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
+
 async function pagedRawQuery(
   query: string,
   queryParams: Record<string, any>,
@@ -247,9 +248,10 @@ async function pagedRawQuery(
   const size = +pageSize || DEFAULT_PAGE_SIZE;
   const offset = +size * (+page - 1);
   const direction = sortDescending ? 'desc' : 'asc';
+  const safeOrderBy = orderBy && ORDER_BY_REGEX.test(orderBy) ? orderBy : null;
 
   const statements = [
-    orderBy && `order by ${orderBy} ${direction}`,
+    safeOrderBy && `order by "${safeOrderBy}" ${direction}`,
     +size > 0 && `limit ${+size} offset ${offset}`,
   ]
     .filter(n => n)

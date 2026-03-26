@@ -11,10 +11,13 @@ export function SSOPage() {
   const token = search.get('token');
 
   useEffect(() => {
-    if (url && token) {
+    if (token) {
       setClientAuthToken(token);
 
-      router.push(url);
+      // Only allow same-origin relative paths to prevent open redirect
+      const safe = url && /^\/(?!\/)/.test(url) ? url : '/';
+
+      router.push(safe);
     }
   }, [router, url, token]);
 

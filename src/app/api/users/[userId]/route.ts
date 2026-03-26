@@ -15,11 +15,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ user
 
   const { userId } = await params;
 
-  const user = await getUser(userId);
-
-  if (!(await canViewUser(auth, auth.user.id))) {
+  if (!(await canViewUser(auth, userId))) {
     return unauthorized();
   }
+
+  const user = await getUser(userId);
 
   return json(user);
 }
