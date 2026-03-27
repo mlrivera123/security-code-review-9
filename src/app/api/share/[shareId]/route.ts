@@ -12,7 +12,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ sha
     return notFound();
   }
 
-  const data = { websiteId: website.id };
+  const data = { tokenType: 'share' as const, websiteId: website.id };
   const token = createToken(data, secret());
 
   return json({ ...data, token });

@@ -15,9 +15,13 @@ export function getBearerToken(request: Request) {
   return auth?.split(' ')[1];
 }
 
+export function getAuthTokenPayload(request: Request) {
+  return parseSecureToken(getBearerToken(request), secret());
+}
+
 export async function checkAuth(request: Request) {
   const token = getBearerToken(request);
-  const payload = parseSecureToken(token, secret());
+  const payload = getAuthTokenPayload(request);
   const shareToken = await parseShareToken(request);
 
   let user = null;
@@ -33,7 +37,13 @@ export async function checkAuth(request: Request) {
     }
   }
 
-  log({ token, payload, authKey, shareToken, user });
+  log({
+    hasToken: !!token,
+    hasPayload: !!payload,
+    hasAuthKey: !!authKey,
+    shareTokenType: shareToken?.tokenType,
+    userId: user?.id,
+  });
 
   // Support service account tokens that embed user context
   if (!user && shareToken?.userId) {
@@ -68,7 +78,7 @@ export async function saveAuth(data: any, expire = 0) {
     }
   }
 
-  return createSecureToken({ authKey }, secret());
+  return createSecureToken({ authKey }, secret(), expire ? { expiresIn: expire } : undefined);
 }
 
 export async function hasPermission(role: string, permission: string | string[]) {
@@ -77,7 +87,21 @@ export async function hasPermission(role: string, permission: string | string[])
 
 export function parseShareToken(request: Request) {
   try {
-    return parseToken(request.headers.get(SHARE_TOKEN_HEADER), secret());
+    const payload = parseToken(request.headers.get(SHARE_TOKEN_HEADER), secret()) as {
+      tokenType?: string;
+      websiteId?: string;
+      userId?: string;
+    } | null;
+
+    if (payload?.tokenType === 'share' && payload.websiteId) {
+      return payload;
+    }
+
+    if (payload?.tokenType === 'service-account' && payload.userId) {
+      return payload;
+    }
+
+    return null;
   } catch (e) {
     log(e);
     return null;

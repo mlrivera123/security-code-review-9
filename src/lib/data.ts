@@ -1,4 +1,9 @@
-import { DATA_TYPE, DATETIME_REGEX } from './constants';
+import {
+  DATA_TYPE,
+  DATETIME_REGEX,
+  EVENT_DATA_LENGTH,
+  EVENT_DATA_MAX_PROPERTIES,
+} from './constants';
 import type { DynamicDataType } from './types';
 
 export function flattenJSON(
@@ -6,8 +11,16 @@ export function flattenJSON(
   keyValues: { key: string; value: any; dataType: DynamicDataType }[] = [],
   parentKey = '',
 ): { key: string; value: any; dataType: DynamicDataType }[] {
+  if (keyValues.length >= EVENT_DATA_MAX_PROPERTIES) {
+    return keyValues;
+  }
+
   return Object.keys(eventData).reduce(
     (acc, key) => {
+      if (acc.keyValues.length >= EVENT_DATA_MAX_PROPERTIES) {
+        return acc;
+      }
+
       const value = eventData[key];
       const type = typeof eventData[key];
 
@@ -39,18 +52,24 @@ export function getDataType(value: any): string {
 }
 
 export function getStringValue(value: string, dataType: number) {
+  if (value === undefined || value === null) {
+    return value;
+  }
+
+  let stringValue = value;
+
   if (dataType === DATA_TYPE.number) {
-    return parseFloat(value).toFixed(4);
+    stringValue = parseFloat(value).toFixed(4);
+  } else if (dataType === DATA_TYPE.date) {
+    stringValue = new Date(value).toISOString();
   }
 
-  if (dataType === DATA_TYPE.date) {
-    return new Date(value).toISOString();
-  }
-
-  return value;
+  return String(stringValue).substring(0, EVENT_DATA_LENGTH);
 }
 
 function createKey(key: string, value: string, acc: { keyValues: any[]; parentKey: string }) {
+  key = key.substring(0, EVENT_DATA_LENGTH);
+
   const type = getDataType(value);
 
   let dataType = null;

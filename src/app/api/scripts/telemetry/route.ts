@@ -3,6 +3,7 @@ import { CURRENT_VERSION, TELEMETRY_PIXEL } from '@/lib/constants';
 export async function GET() {
   if (
     process.env.NODE_ENV !== 'production' ||
+    process.env.ENABLE_TELEMETRY !== 'true' ||
     process.env.DISABLE_TELEMETRY ||
     process.env.PRIVATE_MODE
   ) {

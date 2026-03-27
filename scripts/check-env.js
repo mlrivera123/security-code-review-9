@@ -18,6 +18,8 @@ function checkMissing(vars) {
   }
 }
 
+checkMissing(['APP_SECRET']);
+
 if (!process.env.SKIP_DB_CHECK && !process.env.DATABASE_TYPE) {
   checkMissing(['DATABASE_URL']);
 }

@@ -19,7 +19,9 @@ export interface Auth {
     isAdmin: boolean;
   };
   shareToken?: {
-    websiteId: string;
+    tokenType: 'share' | 'service-account';
+    websiteId?: string;
+    userId?: string;
   };
 }
 

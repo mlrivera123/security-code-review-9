@@ -13,6 +13,10 @@ export const IP_ADDRESS_HEADERS = [
   'x-forwarded',
 ];
 
+function trustProxyHeaders() {
+  return process.env.TRUST_PROXY_HEADERS === 'true' || !!process.env.CLIENT_IP_HEADER;
+}
+
 export function getIpAddress(headers: Headers) {
   const customHeader = process.env.CLIENT_IP_HEADER;
 
@@ -20,11 +24,23 @@ export function getIpAddress(headers: Headers) {
     return headers.get(customHeader);
   }
 
+  if (!trustProxyHeaders()) {
+    return null;
+  }
+
   const header = IP_ADDRESS_HEADERS.find(name => {
     return headers.get(name);
   });
 
+  if (!header) {
+    return null;
+  }
+
   const ip = headers.get(header);
+
+  if (!ip) {
+    return null;
+  }
 
   if (header === 'x-forwarded-for') {
     return ip?.split(',')?.[0]?.trim();

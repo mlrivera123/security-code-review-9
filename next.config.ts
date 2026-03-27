@@ -16,8 +16,11 @@ const trackerScriptURL = process.env.TRACKER_SCRIPT_URL || '';
 
 const contentSecurityPolicy = `
   default-src 'self';
+  base-uri 'self';
+  form-action 'self';
   img-src 'self' https: data:;
-  script-src 'self' 'unsafe-eval' 'unsafe-inline';
+  object-src 'none';
+  script-src 'self' 'unsafe-inline' ${process.env.NODE_ENV !== 'production' ? "'unsafe-eval'" : ''};
   style-src 'self' 'unsafe-inline';
   connect-src 'self' https:;
   frame-ancestors 'self' ${frameAncestors};
@@ -73,12 +76,39 @@ const apiHeaders = [
     key: 'Cache-Control',
     value: 'no-cache',
   },
+  {
+    key: 'Vary',
+    value: 'Authorization, x-umami-share-token',
+  },
+];
+
+const sensitiveApiHeaders = [
+  {
+    key: 'Cache-Control',
+    value: 'private, no-store, max-age=0',
+  },
+  {
+    key: 'Pragma',
+    value: 'no-cache',
+  },
 ];
 
 const headers = [
   {
     source: '/api/:path*',
     headers: apiHeaders,
+  },
+  {
+    source: '/api/auth/:path*',
+    headers: sensitiveApiHeaders,
+  },
+  {
+    source: '/api/share/:path*',
+    headers: sensitiveApiHeaders,
+  },
+  {
+    source: '/api/config',
+    headers: sensitiveApiHeaders,
   },
   {
     source: '/:path*',

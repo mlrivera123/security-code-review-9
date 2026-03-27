@@ -1,15 +1,15 @@
 import jwt from 'jsonwebtoken';
 import { decrypt, encrypt } from '@/lib/crypto';
 
+const JWT_ALGORITHM = 'HS256';
+
 export function createToken(payload: any, secret: any, options?: any) {
-  return jwt.sign(payload, secret, options);
+  return jwt.sign(payload, secret, { ...options, algorithm: JWT_ALGORITHM });
 }
 
 export function parseToken(token: string, secret: any) {
   try {
-    const [rawHeader] = token.split('.');
-    const { alg = 'HS256' } = JSON.parse(Buffer.from(rawHeader, 'base64url').toString());
-    return jwt.verify(token, secret, { algorithms: [alg] });
+    return jwt.verify(token, secret, { algorithms: [JWT_ALGORITHM] });
   } catch {
     return null;
   }
@@ -21,7 +21,7 @@ export function createSecureToken(payload: any, secret: any, options?: any) {
 
 export function parseSecureToken(token: string, secret: any) {
   try {
-    return jwt.verify(decrypt(token, secret), secret);
+    return jwt.verify(decrypt(token, secret), secret, { algorithms: [JWT_ALGORITHM] });
   } catch {
     return null;
   }

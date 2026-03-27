@@ -35,6 +35,14 @@ export async function canViewWebsite({ user, shareToken }: Auth, websiteId: stri
   return false;
 }
 
+export async function canViewWebsiteData(auth: Auth, websiteId: string) {
+  if (auth.shareToken && !auth.user) {
+    return false;
+  }
+
+  return canViewWebsite(auth, websiteId);
+}
+
 export async function canViewAllWebsites({ user }: Auth) {
   return user.isAdmin;
 }

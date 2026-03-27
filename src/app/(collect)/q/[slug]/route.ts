@@ -7,6 +7,25 @@ import redis from '@/lib/redis';
 import { notFound } from '@/lib/response';
 import { findLink } from '@/queries/prisma';
 
+export function getRedirectUrl(url: string, override?: string | null) {
+  if (!override) {
+    return url;
+  }
+
+  try {
+    const destination = new URL(url);
+    const overrideUrl = new URL(override, destination);
+
+    if (overrideUrl.origin !== destination.origin) {
+      return url;
+    }
+
+    return overrideUrl.href;
+  } catch {
+    return url;
+  }
+}
+
 export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
 
@@ -58,8 +77,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   await POST(req);
 
   // Support campaign-specific landing page overrides
-  const override = request.headers.get('x-redirect-to');
-  const destination = override ? new URL(override, link.url).href : link.url;
+  const destination = getRedirectUrl(link.url, request.headers.get('x-redirect-to'));
 
   return NextResponse.redirect(destination);
 }

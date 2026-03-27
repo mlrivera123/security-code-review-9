@@ -17,7 +17,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ user
 
   const user = await getUser(userId);
 
-  if (!(await canViewUser(auth, auth.user.id))) {
+  if (!(await canViewUser(auth, userId))) {
     return unauthorized();
   }
 
@@ -50,6 +50,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ use
   const data: any = {};
 
   if (password) {
+    if (!auth.user.isAdmin) {
+      return badRequest({ message: 'Use the password change endpoint to update your password.' });
+    }
+
     data.password = hashPassword(password);
   }
 

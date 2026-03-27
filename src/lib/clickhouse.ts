@@ -210,7 +210,7 @@ async function rawQuery<T = unknown>(
   name?: string,
 ): Promise<T> {
   if (process.env.LOG_QUERY) {
-    log({ query, params, name });
+    log({ query, parameterKeys: Object.keys(params || {}), name });
   }
 
   await connect();

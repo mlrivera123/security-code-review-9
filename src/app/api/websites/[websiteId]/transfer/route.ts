@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { parseRequest } from '@/lib/request';
 import { badRequest, json, unauthorized } from '@/lib/response';
-import { canTransferWebsiteToTeam, canViewWebsite } from '@/permissions';
+import { canTransferWebsiteToTeam, canTransferWebsiteToUser } from '@/permissions';
 import { updateWebsite } from '@/queries/prisma';
 
 export async function POST(
@@ -23,7 +23,7 @@ export async function POST(
   const { userId, teamId } = body;
 
   if (userId) {
-    if (!(await canViewWebsite(auth, websiteId))) {
+    if (!(await canTransferWebsiteToUser(auth, websiteId, userId))) {
       return unauthorized();
     }
 

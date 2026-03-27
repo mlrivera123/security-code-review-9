@@ -1,6 +1,5 @@
 import { startOfHour, startOfMonth } from 'date-fns';
 import { isbot } from 'isbot';
-import { serializeError } from 'serialize-error';
 import { z } from 'zod';
 import clickhouse from '@/lib/clickhouse';
 import { COLLECTION_TYPE, EVENT_TYPE } from '@/lib/constants';
@@ -274,11 +273,9 @@ export async function POST(request: Request) {
 
     return json({ cache: token, sessionId, visitId });
   } catch (e: any) {
-    const error = serializeError(e);
-
     // eslint-disable-next-line no-console
-    console.log(error);
+    console.error(e);
 
-    return serverError({ errorObject: error, stack: e?.stack, message: e?.message });
+    return serverError();
   }
 }

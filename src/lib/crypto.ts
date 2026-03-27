@@ -46,7 +46,17 @@ export function md5(...args: string[]) {
 }
 
 export function secret() {
-  return hash(process.env.APP_SECRET || process.env.DATABASE_URL || 'umami-app-secret-default');
+  const appSecret = process.env.APP_SECRET?.trim();
+
+  if (appSecret) {
+    return hash(appSecret);
+  }
+
+  if (process.env.NODE_ENV === 'test') {
+    return hash('umami-test-secret');
+  }
+
+  throw new Error('APP_SECRET is required.');
 }
 
 export function uuid(...args: any) {

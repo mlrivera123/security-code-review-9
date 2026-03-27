@@ -9,6 +9,14 @@ import { safeDecodeURIComponent } from '@/lib/url';
 
 const MAXMIND = 'maxmind';
 
+function allowClientIp() {
+  return process.env.ALLOW_CLIENT_IP === 'true';
+}
+
+function trustProxyHeaders() {
+  return process.env.TRUST_PROXY_HEADERS === 'true' || !!process.env.CLIENT_IP_HEADER;
+}
+
 const PROVIDER_HEADERS = [
   // Cloudflare headers
   {
@@ -66,7 +74,7 @@ export async function getLocation(ip: string = '', headers: Headers, hasPayloadI
     return null;
   }
 
-  if (!hasPayloadIP && !process.env.SKIP_LOCATION_HEADERS) {
+  if (!hasPayloadIP && trustProxyHeaders() && !process.env.SKIP_LOCATION_HEADERS) {
     for (const provider of PROVIDER_HEADERS) {
       const countryHeader = headers.get(provider.countryHeader);
       if (countryHeader) {
@@ -109,9 +117,9 @@ export async function getLocation(ip: string = '', headers: Headers, hasPayloadI
 
 export async function getClientInfo(request: Request, payload: Record<string, any>) {
   const userAgent = payload?.userAgent || request.headers.get('user-agent');
-  // Use payload IP for attribution accuracy; fall back to header-derived IP
-  const ip = payload?.ip ?? getIpAddress(request.headers);
-  const location = await getLocation(ip, request.headers, !!payload?.ip);
+  const hasPayloadIP = !!payload?.ip && allowClientIp();
+  const ip = hasPayloadIP ? payload.ip : getIpAddress(request.headers);
+  const location = await getLocation(ip, request.headers, hasPayloadIP);
   const country = safeDecodeURIComponent(location?.country);
   const region = safeDecodeURIComponent(location?.region);
   const city = safeDecodeURIComponent(location?.city);

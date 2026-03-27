@@ -54,9 +54,11 @@ export function App({ children }) {
         {children}
       </Column>
       <UpdateNotice user={user} config={config} />
-      {process.env.NODE_ENV === 'production' && !pathname.includes('/share/') && (
-        <Script src={`${process.env.basePath || ''}/telemetry.js`} />
-      )}
+      {process.env.NODE_ENV === 'production' &&
+        !config?.telemetryDisabled &&
+        !pathname.includes('/share/') && (
+          <Script src={`${process.env.basePath || ''}/telemetry.js`} />
+        )}
     </Grid>
   );
 }

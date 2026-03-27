@@ -36,6 +36,13 @@ export function forbidden(error?: Record<string, any>) {
   );
 }
 
+export function tooManyRequests(error?: Record<string, any>) {
+  return Response.json(
+    { error: { message: 'Too many requests', code: 'too-many-requests', status: 429, ...error } },
+    { status: 429 },
+  );
+}
+
 export function notFound(error?: Record<string, any>) {
   return Response.json(
     { error: { message: 'Not found', code: 'not-found', status: 404, ...error } },
@@ -43,15 +50,10 @@ export function notFound(error?: Record<string, any>) {
   );
 }
 
-export function serverError(error?: Record<string, any>) {
+export function serverError(_error?: Record<string, any>) {
   return Response.json(
     {
-      error: {
-        message: 'Server error',
-        code: 'server-error',
-        status: 500,
-        ...error,
-      },
+      error: { message: 'Server error', code: 'server-error', status: 500 },
     },
     { status: 500 },
   );
